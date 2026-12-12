@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#16324f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <title>WKU ግቢ ጉባኤ — ቋሚ የቅስቀሳ አፕ</title>
+  <style>
+    :root {
+      --bg: #f2f5f8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #556274;
+      --border: #dce3ec;
+      --primary: #16324f;
+      --accent: #0f766e;
+      --adam: #1d4ed8;
+      --anist: #9d174d;
+      --green: #15803d;
+      --green-bg: #ecfdf3;
+      --green-border: #86efac;
+      --tg: #0284c7;
+      --danger: #b91c1c;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 64px;
+    }
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 13px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.16);
+    }
+    .topbar-inner {
+      max-width: 840px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .topbar h1 { font-size: 1rem; font-weight: 800; }
+    .topbar .sub { font-size: 0.74rem; opacity: 0.88; margin-top: 2px; }
+    .mode-pill {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.18);
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    .mode-pill.apk { background: #16a34a; }
+    .top-btns { display: flex; gap: 6px; }
+    .btn-top {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-install { background: #16a34a; border-color: #22c55e; display: none; }
+    .container { max-width: 840px; margin: 0 auto; padding: 12px; }
+
+    .banner-apk {
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      color: #713f12;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .banner-apk.native {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #14532d;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 560px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+    }
+    .stat-label { font-size: 0.71rem; color: var(--muted); }
+    .stat-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
+
+    .progress-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      margin-bottom: 10px;
+    }
+    .prog-head { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; }
+    .prog-track { width: 100%; height: 9px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--green); width: 0%; transition: width 0.25s ease; }
+
+    /* Controls Bar */
+    .ctrl-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 7px;
+      align-items: center;
+    }
+    @media (max-width: 600px) { .ctrl-card { grid-template-columns: 1fr 1fr; } .ctrl-card .full-m { grid-column: 1 / -1; } }
+    .ctrl-card input, .ctrl-card select {
+      padding: 8px 9px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+      font-size: 0.84rem;
+      width: 100%;
+    }
+    .batch-wrap { display: flex; gap: 5px; align-items: center; }
+    .batch-wrap input[type="number"] { width: 72px; text-align: center; font-weight: 800; }
+
+    /* Tabs */
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+    .pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .filter-select {
+      padding: 5px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    /* Cards */
+    .card-list { display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--adam);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+    }
+    .card.anist { border-left-color: var(--anist); }
+    .card.general { border-left-color: var(--accent); }
+    .card.done {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      border-left-color: var(--green);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 0.94rem; font-weight: 800; }
+    .card-meta { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
+    .names-preview {
+      font-size: 0.77rem;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin-top: 8px;
+    }
+    .badge {
+      font-size: 0.71rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: #eef2ff;
+      color: var(--adam);
+      white-space: nowrap;
+    }
+    .card.anist .badge { background: #fdf2f8; color: var(--anist); }
+    .card.done .badge { background: #dcfce7; color: var(--green); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-auto { background: #0f766e; color: #fff; width: 100%; font-size: 0.84rem; }
+    .btn-sms { background: var(--primary); color: #fff; flex: 1; min-width: 130px; }
+    .btn-tg { background: var(--tg); color: #fff; flex: 1; min-width: 120px; }
+    .btn-copy { background: #f3f4f6; color: var(--text); border-color: var(--border); }
+    .btn-names { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; width: 100%; margin-top: 7px; }
+    .btn-done { background: #fff; color: var(--green); border-color: var(--green); }
+    .card.done .btn-done { background: var(--green); color: #fff; }
+    .btn-danger { background: #fee2e2; color: var(--danger); border-color: #fca5a5; }
+
+    .member-list {
+      margin-top: 8px;
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .member-list.open { display: flex; }
+    .member-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+    .member-row.m-done { background: #f0fdf4; border-color: #bbf7d0; }
+    .member-info { min-width: 0; flex: 1; }
+    .member-name { font-size: 0.82rem; font-weight: 700; }
+    .member-sub { font-size: 0.72rem; color: var(--muted); }
+    .member-btns { display: flex; gap: 5px; flex-shrink: 0; }
+    .mini-btn {
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .mini-tg { background: var(--tg); color: #fff; border-color: var(--tg); }
+    .mini-sms { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Message Editor Panel */
+    .editor-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .field label { display: block; font-size: 0.82rem; font-weight: 800; margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    .field textarea { min-height: 92px; resize: vertical; }
+    .char-info { font-size: 0.73rem; color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; }
+    .token-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+    .token-chip {
+      font-size: 0.74rem;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Native Auto-Send Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+    }
+    .modal-box h3 { font-size: 1rem; margin-bottom: 6px; }
+    .modal-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
+    .modal-row { margin-bottom: 10px; }
+    .modal-row label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; }
+    .modal-row select { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border); }
+    .live-log {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.8rem;
+      margin: 10px 0;
+      min-height: 62px;
+    }
+
+    .load-more {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .loader { text-align: center; padding: 38px 14px; color: var(--muted); font-size: 0.9rem; }
+    .setup-box { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-top: 12px; }
+    .setup-box input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 9px; margin: 10px 0; font-size: 0.85rem; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 99;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <h1>📢 WKU የቅስቀሳ ማዕከል <span id="modeBadge" class="mode-pill">Web</span></h1>
+      <div class="sub" id="campSubtitle">ቋሚ የSMS እና Telegram የቅስቀሳ ሥርዓት</div>
+    </div>
+    <div class="top-btns">
+      <button class="btn-top btn-install" id="installBtn">📲 አፕ ጫን</button>
+      <button class="btn-top" id="refreshBtn">🔄 አድስ</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="modeBanner" class="banner-apk"></div>
+
+  <div id="setupBox" class="setup-box" style="display:none;">
+    <h3>🔗 የApps Script API ሊንክ አስገባ</h3>
+    <p style="font-size:0.8rem;color:#556274;margin-top:4px;">
+      ከGoogle Apps Script (Deploy) ያገኘኸውን <code>.../exec</code> ሊንክ አንድ ጊዜ እዚህ አስቀምጥ።
+    </p>
+    <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+    <button class="btn btn-sms" id="saveApiBtn" style="width:100%;">✅ አስቀምጥና ዳታ ጫን</button>
+  </div>
+
+  <div id="loadingBox" class="loader">⏳ ከMaster_Students ዳታ እየተጫነ ነው...</div>
+
+  <div id="appBox" style="display:none;">
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-label">🎯 የተመረጡ</div><div class="stat-val" id="stFiltered">0</div></div>
+      <div class="stat-box"><div class="stat-label">🛡 ወንዶች</div><div class="stat-val" id="stMale">0</div></div>
+      <div class="stat-box"><div class="stat-label">🌸 ሴቶች</div><div class="stat-val" id="stFemale">0</div></div>
+      <div class="stat-box"><div class="stat-label">🤖 ቦት ያላቸው</div><div class="stat-val" id="stBot">0</div></div>
+    </div>
+
+    <div class="progress-card">
+      <div class="prog-head">
+        <span>📊 የዚህ ዘመቻ ስርጭት ሂደት</span>
+        <span id="progText">0 / 0 ባች</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    </div>
+
+    <div class="ctrl-card">
+      <input class="full-m" type="text" id="volName" placeholder="የአገልጋይ ስምህ (ለምሳሌ ዳግም)" />
+      <div class="batch-wrap" title="የአንድ ባች ብዛት">
+        <span style="font-size:0.78rem;font-weight:700;white-space:nowrap;">ባች፦</span>
+        <input type="number" id="batchSizeInput" min="10" max="500" value="50" />
+      </div>
+      <select id="sepSel" title="ለBrowser SMS መለያ">
+        <option value="," selected>መለያ ( , )</option>
+        <option value=";">መለያ ( ; )</option>
+      </select>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="batches">📦 ባች (50+)</button>
+      <button class="tab-btn" data-tab="people">👤 በግል</button>
+      <button class="tab-btn" data-tab="editor">✏️ መልእክት</button>
+      <button class="tab-btn" data-tab="clergy">🙏 መ/ር/ዲ/ን</button>
+    </div>
+
+    <div class="filters" id="filterBar">
+      <select class="filter-select" id="botFilter">
+        <option value="nonbot" selected>⚪ ቦት ያልጀመሩ ብቻ</option>
+        <option value="all">👥 ሁሉም ተማሪዎች</option>
+        <option value="bot">🤖 ቦት የጀመሩ ብቻ</option>
+      </select>
+      <select class="filter-select" id="yearFilter">
+        <option value="all" selected>🎓 ሁሉም ዓመት</option>
+        <option value="fresh">🆕 1ኛ ዓመት / ሬሜዲያል</option>
+        <option value="senior">📘 ነባር (2ኛ–5ኛ)</option>
+      </select>
+      <button class="pill active" data-gender="all">ሁሉም</button>
+      <button class="pill" data-gender="male">🛡 ወንድ</button>
+      <button class="pill" data-gender="female">🌸 ሴት</button>
+      <button class="pill" id="statusPill">⏳ ያልተላኩ ብቻ</button>
+    </div>
+
+    <input type="text" id="searchBox" class="search-input" placeholder="🔍 በስም፣ ስልክ ወይም ብሎክ ፈልግ..." style="display:none;" />
+
+    <div id="mainArea"></div>
+    <button class="load-more" id="loadMoreBtn" style="display:none;">ተጨማሪ አሳይ (+50)</button>
+  </div>
+</div>
+
+<!-- Native APK Personalized Batch Auto-Send Modal -->
+<div class="modal-bg" id="autoModal">
+  <div class="modal-box">
+    <h3 id="autoTitle">🚀 በየስማቸው በራሱ SMS መላኪያ</h3>
+    <div class="modal-sub" id="autoSub">እያንዳንዱ ተማሪ በራሱ ስም ({ስም}) በስልክህ SIM ፓኬጅ በተከታታይ ይላክለታል።</div>
+
+    <div class="modal-row">
+      <label>SIM ካርድ ምረጥ</label>
+      <select id="simSelect"><option value="-1">ነባሪ SIM (Default SIM)</option></select>
+    </div>
+    <div class="modal-row">
+      <label>በእያንዳንዱ SMS መካከል ፋታ (ፍጥነት)</label>
+      <select id="delaySelect">
+        <option value="1200">ፈጣን (1.2 ሰከንድ)</option>
+        <option value="1800" selected>መካከለኛ — የተመከረ (1.8 ሰከንድ)</option>
+        <option value="2500">ረጋ ያለ (2.5 ሰከንድ)</option>
+      </select>
+    </div>
+
+    <div class="prog-track" style="margin:8px 0;"><div class="prog-fill" id="autoProgFill"></div></div>
+    <div class="live-log" id="autoLog">ለመጀመር «🚀 አሁን ላክ» የሚለውን ተጫን።</div>
+
+    <div class="actions">
+      <button class="btn btn-auto" id="startAutoBtn" style="flex:1;">🚀 አሁን ላክ</button>
+      <button class="btn btn-danger" id="stopAutoBtn" style="display:none;flex:1;">⏹️ አቁም</button>
+      <button class="btn btn-copy" id="closeAutoBtn">ዝጋ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // 👉 ከApps Script Deploy ያገኘኸውን ሊንክ እዚህ አስገባ (ወይም በአፑ ውስጥ አስቀምጠው)
+  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbysOerMUnxwGZbgtuaO4OSbA_LFyyez-oS90EV4faSDdudkwhaxmke29rCfdJoK0MOu/exec";
+
+  var IS_NATIVE_APK = Boolean(window.AndroidSMS && typeof window.AndroidSMS.sendPersonalizedBatch === "function");
+
+  function getApiUrl() {
+    var saved = localStorage.getItem("wku_perm_api_url");
+    if (saved && saved.indexOf("script.google.com") !== -1) return saved;
+    if (GAS_API_URL && GAS_API_URL.indexOf("YOUR_DEPLOY_ID") === -1) return GAS_API_URL;
+    return "";
+  }
+
+  var STATE = {
+    data: null,
+    tab: "batches",
+    botMode: "nonbot",
+    yearMode: "all",
+    gender: "all",
+    onlyPending: false,
+    query: "",
+    batchSize: parseInt(localStorage.getItem("wku_batch_size") || "50", 10) || 50,
+    sep: ",",
+    visibleLimit: 50,
+    openBatches: {},
+    isIOS: /iPhone|iPad|iPod/i.test(navigator.userAgent || ""),
+    activeAutoBatch: null,
+    autoRunning: false,
+    autoSentPhones: []
+  };
+
+  // Mode Badge & Banner
+  (function initModeUI() {
+    var badge = document.getElementById("modeBadge");
+    var banner = document.getElementById("modeBanner");
+    if (IS_NATIVE_APK) {
+      badge.textContent = "Android APK";
+      badge.classList.add("apk");
+      banner.classList.add("native");
+      banner.innerHTML = "✅ <b>የአንድሮይድ አፕ (APK) ነቅቷል!</b> በእያንዳንዱ 50+ ባች ላይ <b>«🚀 በየስማቸው በራሱ ላክ»</b> በመጫን እያንዳንዱን ተማሪ በስሙ ({ስም}) በ1 ጠቅታ መላክ ትችላለህ።";
+      banner.style.display = "block";
+    } else {
+      badge.textContent = "Web / PWA";
+      banner.innerHTML = "ℹ️ በBrowser ላይ ነህ — የ50-ሰው ፈጣን ባች SMS እና በግል Telegram ይሠራል። <b>በ1 ጠቅታ በየስማቸው ({ስም})</b> ለመላክ ከGitHub የሚወርደውን <b>.apk</b> አፕ ስልክህ ላይ ጫን።";
+      banner.style.display = "block";
+    }
+  })();
+
+  // PWA Service Worker & Install
+  if (!IS_NATIVE_APK && "serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(function() {});
+  }
+  var deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById("installBtn").style.display = "inline-block";
+  });
+  document.getElementById("installBtn").addEventListener("click", function() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function() {
+      deferredPrompt = null;
+      document.getElementById("installBtn").style.display = "none";
+    });
+  });
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function(c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window._tt);
+    window._tt = setTimeout(function() { t.classList.remove("show"); }, 2400);
+  }
+
+  function copyText(txt, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function() { showToast("✅ " + label); })
+        .catch(function() { fallbackCopy(txt, label); });
+    } else fallbackCopy(txt, label);
+  }
+
+  function fallbackCopy(txt, label) {
+    var ta = document.createElement("textarea");
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast("✅ " + label);
+  }
+
+  // Template rendering with placeholders: {ስም}, {ሙሉ_ስም}, {ብሎክ}
+  function renderTemplateForStudent(rec) {
+    var st = STATE.data.settings;
+    var tpl = rec.f ? st.msgFemale : st.msgMale;
+    if (!tpl) tpl = st.msgGeneral || "";
+    return tpl
+      .replace(/\{ስም\}/g, rec.g || "")
+      .replace(/\{ሙሉ_ስም\}/g, rec.n || "")
+      .replace(/\{ብሎክ\}/g, rec.b || "ግቢ")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
+  // For browser mass-SMS (no individual name), cleanly remove {ስም} placeholder
+  function renderTemplateForGroup(isFemale) {
+    var st = STATE.data.settings;
+    var tpl = isFemale ? st.msgFemale : st.msgMale;
+    if (!tpl) tpl = st.msgGeneral || "";
+    return tpl
+      .replace(/\s*\{ስም\}/g, "")
+      .replace(/\s*\{ሙሉ_ስም\}/g, "")
+      .replace(/\{ብሎክ\}/g, "ግቢ")
+      .replace(/\s+([!።፣])/g, "$1")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
+  function smsSegmentInfo(txt) {
+    var len = (txt || "").length;
+    var isUnicode = /[^\x00-\x7F]/.test(txt || "");
+    var segs = isUnicode ? (len <= 70 ? 1 : Math.ceil(len / 67)) : (len <= 160 ? 1 : Math.ceil(len / 153));
+    return len + " ፊደል • " + segs + " SMS ቁርጥራጭ";
+  }
+
+  function multiSmsHref(phones, body) {
+    var enc = encodeURIComponent(body);
+    if (STATE.isIOS) return "sms:/open?addresses=" + phones.join(",") + "&body=" + enc;
+    return "sms:" + phones.join(STATE.sep) + "?body=" + enc;
+  }
+
+  function singleSmsHref(phone, body) {
+    var enc = encodeURIComponent(body);
+    return STATE.isIOS ? ("sms:" + phone + "&body=" + enc) : ("sms:" + phone + "?body=" + enc);
+  }
+
+  function tgHref(rec, body) {
+    var enc = encodeURIComponent(body);
+    return rec.u ? ("https://t.me/" + rec.u + "?text=" + enc) : ("https://t.me/+251" + rec.p.substring(1) + "?text=" + enc);
+  }
+
+  function getFilteredStudents() {
+    if (!STATE.data) return [];
+    return STATE.data.students.filter(function(r) {
+      if (STATE.botMode === "nonbot" && r.bot === 1) return false;
+      if (STATE.botMode === "bot" && r.bot === 0) return false;
+      if (STATE.yearMode === "fresh" && r.fr === 0) return false;
+      if (STATE.yearMode === "senior" && r.fr === 1) return false;
+      return true;
+    });
+  }
+
+  function buildBatches(filteredStudents) {
+    var sz = Math.max(10, Math.min(500, STATE.batchSize || 50));
+    var males = filteredStudents.filter(function(r) { return r.f === 0; });
+    var females = filteredStudents.filter(function(r) { return r.f === 1; });
+    var out = [];
+
+    function pushGroup(arr, gKey, label, isFem) {
+      var groupBody = renderTemplateForGroup(isFem);
+      for (var i = 0; i < arr.length; i += sz) {
+        var chunk = arr.slice(i, i + sz);
+        var num = Math.floor(i / sz) + 1;
+        out.push({
+          key: STATE.botMode + "_" + STATE.yearMode + "_" + gKey + "_" + sz + "_" + num,
+          group: gKey,
+          isFem: isFem,
+          label: label + " — ባች " + num,
+          range: (i + 1) + " – " + (i + chunk.length),
+          count: chunk.length,
+          members: chunk,
+          phones: chunk.map(function(x) { return x.p; }),
+          firstLoc: chunk[0].l,
+          groupBody: groupBody
+        });
+      }
+    }
+    pushGroup(males, "male", "🛡 ወንዶች", false);
+    pushGroup(females, "female", "🌸 ሴቶች", true);
+    return out;
+  }
+
+  function render() {
+    if (!STATE.data) return;
+    var mainEl = document.getElementById("mainArea");
+    var loadBtn = document.getElementById("loadMoreBtn");
+    var searchEl = document.getElementById("searchBox");
+    var filterBar = document.getElementById("filterBar");
+
+    document.getElementById("campSubtitle").textContent = STATE.data.settings.campaignTitle || "ቋሚ የቅስቀሳ ሥርዓት";
+
+    var pool = getFilteredStudents();
+    var mCount = 0, fCount = 0;
+    pool.forEach(function(r) { if (r.f) fCount++; else mCount++; });
+    document.getElementById("stFiltered").textContent = pool.length;
+    document.getElementById("stMale").textContent = mCount;
+    document.getElementById("stFemale").textContent = fCount;
+    document.getElementById("stBot").textContent = STATE.data.stats.totalBot;
+
+    var allBatches = buildBatches(pool);
+    var sentB = STATE.data.sentBatches || {};
+    var sentP = STATE.data.sentPhones || {};
+    var doneB = 0, doneS = 0;
+    allBatches.forEach(function(b) { if (sentB[b.key]) { doneB++; doneS += b.count; } });
+    var pct = allBatches.length ? Math.round((doneB / allBatches.length) * 100) : 0;
+    document.getElementById("progText").textContent = doneB + " / " + allBatches.length + " ባች (" + doneS + " / " + pool.length + " ተማሪ)";
+    document.getElementById("progFill").style.width = pct + "%";
+
+    searchEl.style.display = (STATE.tab === "people") ? "block" : "none";
+    filterBar.style.display = (STATE.tab === "batches" || STATE.tab === "people") ? "flex" : "none";
+    loadBtn.style.display = "none";
+
+    // --- TAB 1: BATCHES (50+) ---
+    if (STATE.tab === "batches") {
+      var list = allBatches.filter(function(b) {
+        if (STATE.gender !== "all" && b.group !== STATE.gender) return false;
+        if (STATE.onlyPending && sentB[b.key]) return false;
+        return true;
+      });
+
+      if (!list.length) {
+        mainEl.innerHTML = '<div class="loader">🎉 በዚህ ምርጫ ያልተላከ ባች የለም!</div>';
+        return;
+      }
+
+      window._batches = {};
+      mainEl.innerHTML = '<div class="card-list">' + list.map(function(b) {
+        window._batches[b.key] = b;
+        var isDone = Boolean(sentB[b.key]);
+        var isOpen = Boolean(STATE.openBatches[b.key]);
+        var byWho = isDone ? (" • በ " + esc(sentB[b.key])) : "";
+        var cls = "card " + (b.isFem ? "anist" : "adam") + (isDone ? " done" : "");
+
+        var previewNames = b.members.slice(0, 5).map(function(m) { return m.g; }).join("፣ ");
+        var rem = b.members.length - 5;
+        var previewText = previewNames + (rem > 0 ? (" ... (+" + rem + " ሌሎች)") : "");
+
+        var membersHtml = "";
+        if (isOpen) {
+          membersHtml = b.members.map(function(m, idx) {
+            var pMsg = renderTemplateForStudent(m);
+            var mDone = Boolean(sentP[m.p]);
+            return (
+              '<div class="member-row' + (mDone ? ' m-done' : '') + '">' +
+                '<div class="member-info">' +
+                  '<div class="member-name">' + (idx + 1) + '. ' + esc(m.n) + '</div>' +
+                  '<div class="member-sub">📱 ' + esc(m.p) + ' • 🏢 ' + esc(m.l) + '</div>' +
+                '</div>' +
+                '<div class="member-btns">' +
+                  '<a class="mini-btn mini-tg" target="_blank" rel="noopener" href="' + tgHref(m, pMsg) + '">✈️ TG</a>' +
+                  '<a class="mini-btn mini-sms" href="' + singleSmsHref(m.p, pMsg) + '">💬 SMS</a>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+        }
+
+        var autoBtnHtml = IS_NATIVE_APK
+          ? ('<button class="btn btn-auto" data-act="open-auto" data-bkey="' + esc(b.key) + '">🚀 በየስማቸው ({ስም}) በራሱ ላክ — ' + b.count + ' ሰው</button>')
+          : "";
+
+        return (
+          '<div class="' + cls + '">' +
+            '<div class="card-top">' +
+              '<div>' +
+                '<div class="card-title">' + esc(b.label) + '</div>' +
+                '<div class="card-meta">ተራ ' + b.range + ' (' + b.count + ' ተማሪዎች) • ብሎክ: ' + esc(b.firstLoc) + byWho + '</div>' +
+              '</div>' +
+              '<span class="badge">' + (isDone ? "✅ ተልኳል" : (b.count + " ሰው")) + '</span>' +
+            '</div>' +
+            '<div class="names-preview"><b>👥 ተማሪዎች፦</b> ' + esc(previewText) + '</div>' +
+            '<div class="actions">' +
+              autoBtnHtml +
+              '<a class="btn btn-sms" href="' + multiSmsHref(b.phones, b.groupBody) + '">💬 ፈጣን ባች SMS (' + b.count + ')</a>' +
+              '<button class="btn btn-copy" data-act="copy-nums" data-bkey="' + esc(b.key) + '">📋 ቁጥሮች</button>' +
+              '<button class="btn btn-done" data-act="toggle-batch" data-bkey="' + esc(b.key) + '">' + (isDone ? "↩️ መልስ" : "✅ ተልኳል") + '</button>' +
+            '</div>' +
+            '<button class="btn btn-names" data-act="toggle-members" data-bkey="' + esc(b.key) + '">' +
+              (isOpen ? ("🔼 የ" + b.count + " ተማሪዎችን ስም ደብቅ") : ("👥 የ" + b.count + " ተማሪዎችን ሙሉ ስም ዝርዝር እይ ▾")) +
+            '</button>' +
+            '<div class="member-list' + (isOpen ? ' open' : '') + '">' + membersHtml + '</div>' +
+          '</div>'
+        );
+      }).join("") + '</div>';
+      return;
+    }
+
+    // --- TAB 2: INDIVIDUAL ---
+    if (STATE.tab === "people") {
+      var q = STATE.query.trim().toLowerCase();
+      var matched = pool.filter(function(r) {
+        if (STATE.gender === "male" && r.f === 1) return false;
+        if (STATE.gender === "female" && r.f === 0) return false;
+        if (STATE.onlyPending && sentP[r.p]) return false;
+        if (!q) return true;
+        return r.n.toLowerCase().indexOf(q) !== -1 || r.p.indexOf(q) !== -1 || r.l.toLowerCase().indexOf(q) !== -1;
+      });
+
+      if (!matched.length) { mainEl.innerHTML = '<div class="loader">ምንም ተማሪ አልተገኘም።</div>'; return; }
+
+      var slice = matched.slice(0, STATE.visibleLimit);
+      window._people = {};
+      mainEl.innerHTML = '<div class="card-list">' + slice.map(function(r) {
+        window._people[r.p] = r;
+        var isDone = Boolean(sentP[r.p]);
+        var msg = renderTemplateForStudent(r);
+        var cls = "card " + (r.f ? "anist" : "adam") + (isDone ? " done" : "");
+        return (
+          '<div class="' + cls + '">' +
+            '<div class="card-top">' +
+              '<div>' +
+                '<div class="card-title">' + esc(r.n) + '</div>' +
+                '<div class="card-meta">📱 ' + esc(r.p) + ' • 🏢 ' + esc(r.l) + (r.u ? (" • @" + esc(r.u)) : "") + '</div>' +
+              '</div>' +
+              '<span class="badge">' + (r.f ? "🌸 ሴት" : "🛡 ወንድ") + '</span>' +
+            '</div>' +
+            '<div class="actions">' +
+              '<a class="btn btn-tg" target="_blank" rel="noopener" href="' + tgHref(r, msg) + '">✈️ Telegram (በስሙ)</a>' +
+              '<a class="btn btn-sms" href="' + singleSmsHref(r.p, msg) + '">💬 SMS (በስሙ)</a>' +
+              '<button class="btn btn-copy" data-act="copy-pmsg" data-phone="' + esc(r.p) + '">📋 ኮፒ</button>' +
+              '<button class="btn btn-done" data-act="toggle-phone" data-phone="' + esc(r.p) + '">' + (isDone ? "↩️" : "✅") + '</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("") + '</div>';
+
+      if (matched.length > STATE.visibleLimit) {
+        loadBtn.style.display = "block";
+        loadBtn.textContent = "ተጨማሪ አሳይ (" + slice.length + " / " + matched.length + ")";
+      }
+      return;
+    }
+
+    // --- TAB 3: PERMANENT MESSAGE & CAMPAIGN EDITOR ---
+    if (STATE.tab === "editor") {
+      var st = STATE.data.settings;
+      mainEl.innerHTML = (
+        '<div class="editor-card">' +
+          '<div>' +
+            '<h3 style="font-size:0.96rem;">✏️ የመልእክትና የዘመቻ ማስተካከያ (ቋሚ)</h3>' +
+            '<p style="font-size:0.78rem;color:#556274;margin-top:2px;">እዚህ የምትቀይረው መልእክት ለሁሉም አገልጋዮች ወዲያውኑ ይዘምናል። ለስም መተኪያ <code>{ስም}</code>፣ <code>{ሙሉ_ስም}</code> ወይም <code>{ብሎክ}</code> ተጠቀም።</p>' +
+          '</div>' +
+          '<div class="field">' +
+            '<label>የመርሃ ግብሩ / የዘመቻው ርዕስ</label>' +
+            '<input type="text" id="edTitle" value="' + esc(st.campaignTitle) + '" />' +
+          '</div>' +
+          '<div class="field">' +
+            '<label>🛡 የወንዶች መልእክት</label>' +
+            '<div class="token-row">' +
+              '<span class="token-chip" data-ins="edMale" data-tok="{ስም}">+ {ስም}</span>' +
+              '<span class="token-chip" data-ins="edMale" data-tok="{ሙሉ_ስም}">+ {ሙሉ_ስም}</span>' +
+              '<span class="token-chip" data-ins="edMale" data-tok="{ብሎክ}">+ {ብሎክ}</span>' +
+            '</div>' +
+            '<textarea id="edMale">' + esc(st.msgMale) + '</textarea>' +
+            '<div class="char-info"><span id="maleChar">' + smsSegmentInfo(st.msgMale) + '</span><span>ናሙና: ሰላም ወንድሜ ዳግም!...</span></div>' +
+          '</div>' +
+          '<div class="field">' +
+            '<label>🌸 የሴቶች መልእክት</label>' +
+            '<div class="token-row">' +
+              '<span class="token-chip" data-ins="edFemale" data-tok="{ስም}">+ {ስም}</span>' +
+              '<span class="token-chip" data-ins="edFemale" data-tok="{ሙሉ_ስም}">+ {ሙሉ_ስም}</span>' +
+              '<span class="token-chip" data-ins="edFemale" data-tok="{ብሎክ}">+ {ብሎክ}</span>' +
+            '</div>' +
+            '<textarea id="edFemale">' + esc(st.msgFemale) + '</textarea>' +
+            '<div class="char-info"><span id="femaleChar">' + smsSegmentInfo(st.msgFemale) + '</span><span>ናሙና: ሰላም እኅቴ ሰላም!...</span></div>' +
+          '</div>' +
+          '<div class="actions">' +
+            '<button class="btn btn-auto" id="saveMsgBtn">💾 መልእክቶችን ለሁሉም አስቀምጥ</button>' +
+          '</div>' +
+          '<hr style="border:none;border-top:1px solid #e2e8f0;margin:4px 0;" />' +
+          '<div>' +
+            '<h4 style="font-size:0.86rem;color:#991b1b;">🆕 ለአዲስ መርሃ ግብር ቆጣሪ ማጽጃ</h4>' +
+            '<p style="font-size:0.76rem;color:#556274;margin:3px 0 8px;">አዲስ መርሃ ግብር ሲመጣ የቀድሞውን «✅ ተልኳል» ምልክቶች ብቻ አጽድቶ ከ0 እንድትጀምር ያደርጋል (ተማሪዎች አይሰረዙም)።</p>' +
+            '<button class="btn btn-danger" id="newCampBtn" style="width:100%;">🔄 አዲስ ዘመቻ ጀምር (የተላኩ ምልክቶችን አጽዳ)</button>' +
+          '</div>' +
+          '<div style="font-size:0.74rem;color:#64748b;margin-top:4px;">' +
+            'የመጨረሻ ማሻሻያ፦ ' + esc(st.updatedAt || "—") + ' • <a href="#" id="changeApiLink" style="color:#1d4ed8;">የAPI ሊንክ ቀይር</a>' +
+          '</div>' +
+        '</div>'
+      );
+
+      document.getElementById("edMale").addEventListener("input", function(e) {
+        document.getElementById("maleChar").textContent = smsSegmentInfo(e.target.value);
+      });
+      document.getElementById("edFemale").addEventListener("input", function(e) {
+        document.getElementById("femaleChar").textContent = smsSegmentInfo(e.target.value);
+      });
+      mainEl.querySelectorAll(".token-chip").forEach(function(ch) {
+        ch.addEventListener("click", function() {
+          var ta = document.getElementById(ch.getAttribute("data-ins"));
+          var tok = ch.getAttribute("data-tok");
+          ta.value = ta.value + " " + tok;
+          ta.dispatchEvent(new Event("input"));
+          ta.focus();
+        });
+      });
+      document.getElementById("saveMsgBtn").addEventListener("click", saveMessagesToServer);
+      document.getElementById("newCampBtn").addEventListener("click", startNewCampaign);
+      document.getElementById("changeApiLink").addEventListener("click", function(e) {
+        e.preventDefault();
+        document.getElementById("apiUrlInput").value = getApiUrl();
+        document.getElementById("setupBox").style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      return;
+    }
+
+    // --- TAB 4: CLERGY ---
+    var clergy = STATE.data.clergy || [];
+    if (!clergy.length) { mainEl.innerHTML = '<div class="loader">ለብቻ የተለዩ መምህራን/ዲያቆናት የሉም።</div>'; return; }
+    mainEl.innerHTML = '<div class="card-list">' + clergy.map(function(r) {
+      return (
+        '<div class="card general">' +
+          '<div class="card-top">' +
+            '<div><div class="card-title">' + esc(r.n) + '</div><div class="card-meta">📱 ' + esc(r.p) + ' • በተማሪ ባች ውስጥ አልተካተቱም</div></div>' +
+            '<span class="badge" style="background:#fef3c7;color:#92400e;">🙏 ለብቻ</span>' +
+          '</div>' +
+          '<div class="actions">' +
+            '<a class="btn btn-sms" href="tel:' + esc(r.p) + '">📞 ደውል</a>' +
+            '<a class="btn btn-tg" target="_blank" rel="noopener" href="https://t.me/+251' + esc(r.p.substring(1)) + '">✈️ Telegram</a>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("") + '</div>';
+  }
+
+  function saveMessagesToServer() {
+    var apiUrl = getApiUrl();
+    var title = document.getElementById("edTitle").value.trim();
+    var male = document.getElementById("edMale").value.trim();
+    var female = document.getElementById("edFemale").value.trim();
+    if (!male || !female) { showToast("⚠️ መልእክቶቹ ባዶ መሆን የለባቸውም"); return; }
+
+    var btn = document.getElementById("saveMsgBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ እየተቀመጠ ነው...";
+
+    var qs = "?api=outreach_save_settings" +
+      "&title=" + encodeURIComponent(title) +
+      "&male=" + encodeURIComponent(male) +
+      "&female=" + encodeURIComponent(female) +
+      "&t=" + Date.now();
+
+    fetch(apiUrl + qs, { redirect: "follow" })
+      .then(function(r) { return r.json(); })
+      .then(function(j) {
+        if (!j.ok) throw new Error(j.error || "ስህተት");
+        STATE.data.settings = j.settings;
+        showToast("✅ መልእክቶቹ ለሁሉም ተቀምጠዋል!");
+        render();
+      })
+      .catch(function(err) {
+        btn.disabled = false;
+        btn.textContent = "💾 መልእክቶችን ለሁሉም አስቀምጥ";
+        showToast("❌ አልተቀመጠም: " + err.message);
+      });
+  }
+
+  function startNewCampaign() {
+    if (!confirm("የቀድሞውን «✅ ተልኳል» ምልክቶች በሙሉ አጽድተህ አዲስ ዘመቻ መጀመር ትፈልጋለህ?")) return;
+    var apiUrl = getApiUrl();
+    var title = document.getElementById("edTitle").value.trim();
+    fetch(apiUrl + "?api=outreach_new_campaign&title=" + encodeURIComponent(title) + "&t=" + Date.now(), { redirect: "follow" })
+      .then(function(r) { return r.json(); })
+      .then(function(j) {
+        if (!j.ok) throw new Error(j.error || "ስህተት");
+        STATE.data.settings = j.settings;
+        STATE.data.sentBatches = {};
+        STATE.data.sentPhones = {};
+        showToast("🆕 አዲስ ዘመቻ ተጀምሯል!");
+        render();
+      })
+      .catch(function(err) { showToast("❌ ስህተት: " + err.message); });
+  }
+
+  // ---- Native Android APK Auto-Send Controller ----
+  function openAutoModal(batch) {
+    STATE.activeAutoBatch = batch;
+    STATE.autoRunning = false;
+    STATE.autoSentPhones = [];
+
+    document.getElementById("autoTitle").textContent = "🚀 " + batch.label + " (" + batch.count + " ተማሪዎች)";
+    document.getElementById("autoProgFill").style.width = "0%";
+    document.getElementById("autoLog").textContent = "እያንዳንዱ ተማሪ በራሱ ስም ({ስም}) በተከታታይ ይላክለታል። ለመጀመር «🚀 አሁን ላክ» ተጫን።";
+    document.getElementById("startAutoBtn").style.display = "inline-flex";
+    document.getElementById("stopAutoBtn").style.display = "none";
+
+    // Populate SIM cards from native bridge if available
+    var simSel = document.getElementById("simSelect");
+    simSel.innerHTML = '<option value="-1">ነባሪ SIM (Default SIM)</option>';
+    if (IS_NATIVE_APK && typeof window.AndroidSMS.getSimCards === "function") {
+      try {
+        var sims = JSON.parse(window.AndroidSMS.getSimCards());
+        sims.forEach(function(s) {
+          var opt = document.createElement("option");
+          opt.value = String(s.subId);
+          opt.textContent = "SIM " + s.slot + " — " + s.carrier;
+          simSel.appendChild(opt);
+        });
+      } catch (e) {}
+    }
+
+    document.getElementById("autoModal").classList.add("open");
+  }
+
+  document.getElementById("startAutoBtn").addEventListener("click", function() {
+    if (!STATE.activeAutoBatch || !IS_NATIVE_APK) return;
+    var b = STATE.activeAutoBatch;
+    var sentP = STATE.data.sentPhones || {};
+    var queue = b.members.filter(function(m) { return !sentP[m.p]; }).map(function(m) {
+      return { phone: m.p, name: m.n, message: renderTemplateForStudent(m) };
+    });
+
+    if (!queue.length) {
+      document.getElementById("autoLog").textContent = "✅ በዚህ ባች ውስጥ ላሉት ሁሉ ቀድሞ ተልኳል!";
+      return;
+    }
+
+    var simId = parseInt(document.getElementById("simSelect").value, 10);
+    var delayMs = parseInt(document.getElementById("delaySelect").value, 10) || 1800;
+
+    STATE.autoRunning = true;
+    STATE.autoSentPhones = [];
+    document.getElementById("startAutoBtn").style.display = "none";
+    document.getElementById("stopAutoBtn").style.display = "inline-flex";
+    document.getElementById("autoLog").textContent = "⏳ ፈቃድ እየተረጋገጠና መላክ እየተጀመረ ነው...";
+
+    window.AndroidSMS.sendPersonalizedBatch(JSON.stringify(queue), simId, delayMs);
+  });
+
+  document.getElementById("stopAutoBtn").addEventListener("click", function() {
+    if (IS_NATIVE_APK && typeof window.AndroidSMS.stopBatch === "function") {
+      window.AndroidSMS.stopBatch();
+    }
+    STATE.autoRunning = false;
+    document.getElementById("autoLog").textContent = "⏹️ መላክ ቆሟል። የተላኩት እየተመዘገቡ ነው...";
+  });
+
+  document.getElementById("closeAutoBtn").addEventListener("click", function() {
+    if (STATE.autoRunning) { showToast("መጀመሪያ «⏹️ አቁም» ተጫን"); return; }
+    document.getElementById("autoModal").classList.remove("open");
+  });
+
+  // Callback invoked from Native Android Kotlin code
+  window.onNativeSmsProgress = function(idx, total, name, phone, ok, errMsg) {
+    var pct = total ? Math.round((idx / total) * 100) : 0;
+    document.getElementById("autoProgFill").style.width = pct + "%";
+    if (ok) {
+      STATE.autoSentPhones.push(phone);
+      STATE.data.sentPhones[phone] = 1;
+      document.getElementById("autoLog").innerHTML = "✅ <b>" + idx + " / " + total + "</b> — ተልኳል፦ " + esc(name) + " (" + esc(phone) + ")";
+    } else {
+      document.getElementById("autoLog").innerHTML = "⚠️ <b>" + idx + " / " + total + "</b> — አልተላከም፦ " + esc(name) + " (" + esc(errMsg || "") + ")";
+    }
+  };
+
+  window.onNativeSmsDone = function(sentCount, failCount, stopped) {
+    STATE.autoRunning = false;
+    document.getElementById("stopAutoBtn").style.display = "none";
+    document.getElementById("startAutoBtn").style.display = "inline-flex";
+
+    var b = STATE.activeAutoBatch;
+    var vol = document.getElementById("volName").value.trim() || "አገልጋይ";
+    var allDone = !stopped && failCount === 0 && sentCount > 0;
+    document.getElementById("autoLog").innerHTML =
+      (stopped ? "⏹️ ቆሟል! " : "🎉 ተጠናቋል! ") +
+      "<b>✅ የተላከ፦ " + sentCount + "</b> | ⚠️ ያልተላከ፦ " + failCount;
+
+    if (STATE.autoSentPhones.length > 0 && b) {
+      if (allDone) STATE.data.sentBatches[b.key] = vol;
+      render();
+      var CHUNK = 50;
+      var phonesList = STATE.autoSentPhones.slice();
+      for (var c = 0; c < phonesList.length; c += CHUNK) {
+        var part = phonesList.slice(c, c + CHUNK);
+        var isLast = (c + CHUNK >= phonesList.length);
+        var qs = "?api=outreach_mark_phones&phones=" + encodeURIComponent(part.join(",")) +
+          "&sent=1&vol=" + encodeURIComponent(vol) +
+          (allDone && isLast ? ("&batchKey=" + encodeURIComponent(b.key)) : "") + "&t=" + Date.now() + "_" + c;
+        fetch(getApiUrl() + qs, { redirect: "follow" }).catch(function() {});
+      }
+    }
+  };
+
+  // Load Data from Apps Script
+  function loadData() {
+    var apiUrl = getApiUrl();
+    if (!apiUrl) {
+      document.getElementById("loadingBox").style.display = "none";
+      document.getElementById("setupBox").style.display = "block";
+      return;
+    }
+    document.getElementById("setupBox").style.display = "none";
+    document.getElementById("loadingBox").style.display = "block";
+    document.getElementById("appBox").style.display = "none";
+
+    fetch(apiUrl + "?api=outreach_data&t=" + Date.now(), { redirect: "follow" })
+      .then(function(r) { return r.json(); })
+      .then(function(json) {
+        if (!json.ok) throw new Error(json.error || "API error");
+        STATE.data = json.data;
+        document.getElementById("loadingBox").style.display = "none";
+        document.getElementById("appBox").style.display = "block";
+        render();
+      })
+      .catch(function(err) {
+        document.getElementById("loadingBox").innerHTML =
+          "❌ መጫን አልተቻለም፦ " + esc(err.message) + '<br><br><button class="btn btn-copy" onclick="document.getElementById(\'setupBox\').style.display=\'block\'">🔗 የAPI ሊንክ አስተካክል</button>';
+      });
+  }
+
+  // Event Bindings
+  document.getElementById("saveApiBtn").addEventListener("click", function() {
+    var v = document.getElementById("apiUrlInput").value.trim();
+    if (!v || v.indexOf("script.google.com") === -1) { showToast("⚠️ ትክክለኛ /exec ሊንክ አስገባ"); return; }
+    localStorage.setItem("wku_perm_api_url", v);
+    loadData();
+  });
+  document.getElementById("refreshBtn").addEventListener("click", loadData);
+
+  var volInput = document.getElementById("volName");
+  volInput.value = localStorage.getItem("wku_vol_name") || "";
+  volInput.addEventListener("input", function() { localStorage.setItem("wku_vol_name", volInput.value.trim()); });
+
+  var batchInput = document.getElementById("batchSizeInput");
+  batchInput.value = STATE.batchSize;
+  batchInput.addEventListener("change", function() {
+    var v = parseInt(batchInput.value, 10);
+    if (isNaN(v) || v < 10) v = 10;
+    if (v > 500) v = 500;
+    batchInput.value = v;
+    STATE.batchSize = v;
+    localStorage.setItem("wku_batch_size", String(v));
+    STATE.openBatches = {};
+    render();
+  });
+
+  document.getElementById("sepSel").addEventListener("change", function(e) { STATE.sep = e.target.value; render(); });
+  document.getElementById("botFilter").addEventListener("change", function(e) { STATE.botMode = e.target.value; STATE.visibleLimit = 50; render(); });
+  document.getElementById("yearFilter").addEventListener("change", function(e) { STATE.yearMode = e.target.value; STATE.visibleLimit = 50; render(); });
+
+  document.querySelectorAll(".tab-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      STATE.tab = btn.getAttribute("data-tab");
+      STATE.visibleLimit = 50;
+      render();
+    });
+  });
+
+  document.querySelectorAll(".pill[data-gender]").forEach(function(p) {
+    p.addEventListener("click", function() {
+      document.querySelectorAll(".pill[data-gender]").forEach(function(x) { x.classList.remove("active"); });
+      p.classList.add("active");
+      STATE.gender = p.getAttribute("data-gender");
+      STATE.visibleLimit = 50;
+      render();
+    });
+  });
+
+  document.getElementById("statusPill").addEventListener("click", function(e) {
+    STATE.onlyPending = !STATE.onlyPending;
+    e.target.classList.toggle("active", STATE.onlyPending);
+    render();
+  });
+
+  document.getElementById("searchBox").addEventListener("input", function(e) {
+    STATE.query = e.target.value;
+    STATE.visibleLimit = 50;
+    render();
+  });
+
+  document.getElementById("loadMoreBtn").addEventListener("click", function() { STATE.visibleLimit += 50; render(); });
+
+  document.getElementById("mainArea").addEventListener("click", function(e) {
+    var btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    var act = btn.getAttribute("data-act");
+    var apiUrl = getApiUrl();
+
+    if (act === "toggle-members") {
+      var bk = btn.getAttribute("data-bkey");
+      STATE.openBatches[bk] = !STATE.openBatches[bk];
+      render();
+    } else if (act === "open-auto") {
+      var ab = window._batches[btn.getAttribute("data-bkey")];
+      if (ab) openAutoModal(ab);
+    } else if (act === "copy-nums") {
+      var b = window._batches[btn.getAttribute("data-bkey")];
+      if (b) copyText(b.phones.join(STATE.sep), b.count + " ቁጥሮች ኮፒ ሆነዋል!");
+    } else if (act === "toggle-batch") {
+      var bkey = btn.getAttribute("data-bkey");
+      var wasDone = Boolean(STATE.data.sentBatches[bkey]);
+      var vName = volInput.value.trim() || "አገልጋይ";
+      if (!wasDone) STATE.data.sentBatches[bkey] = vName; else delete STATE.data.sentBatches[bkey];
+      render();
+      fetch(apiUrl + "?api=outreach_toggle_batch&key=" + encodeURIComponent(bkey) + "&sent=" + (wasDone ? "0" : "1") + "&vol=" + encodeURIComponent(vName) + "&t=" + Date.now(), { redirect: "follow" })
+        .then(function(r) { return r.json(); })
+        .then(function(j) {
+          if (j.ok && j.sentBatches) { STATE.data.sentBatches = j.sentBatches; render(); }
+          showToast(wasDone ? "↩️ ተመልሷል" : "✅ ተልኳል ተብሎ ተመዘገበ!");
+        });
+    } else if (act === "copy-pmsg") {
+      var rec = window._people[btn.getAttribute("data-phone")];
+      if (rec) copyText(renderTemplateForStudent(rec), "የ" + rec.g + " መልእክት ኮፒ ሆኗል!");
+    } else if (act === "toggle-phone") {
+      var ph = btn.getAttribute("data-phone");
+      var wasSent = Boolean(STATE.data.sentPhones[ph]);
+      if (!wasSent) STATE.data.sentPhones[ph] = 1; else delete STATE.data.sentPhones[ph];
+      render();
+      fetch(apiUrl + "?api=outreach_mark_phones&phones=" + encodeURIComponent(ph) + "&sent=" + (wasSent ? "0" : "1") + "&t=" + Date.now(), { redirect: "follow" })
+        .then(function() { showToast(wasSent ? "↩️ ተመልሷል" : "✅ ተመዝግቧል!"); });
+    }
+  });
+
+  loadData();
+</script>
+</body>
+</html>
